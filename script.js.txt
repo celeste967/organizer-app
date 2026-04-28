@@ -1,0 +1,177 @@
+  // 收纳管理器 - 前端逻辑
+  // 适配 Vercel Serverless Functions
+
+  class App {
+      constructor() {
+          this.state = {
+              currentFile: null,
+              currentFileBase64: null,
+              resultBlob: null
+          };
+          this.init();
+      }
+
+      init() {
+          this.bindEvents();
+      }
+
+      bindEvents() {
+          // 文件选择
+          document.getElementById('fileInput').addEventListener('change', (e) => {
+              this.handleFileSelect(e);
+          });
+
+          // 重新选择
+          document.getElementById('reselectBtn').addEventListener('click', () => {
+              this.resetUpload();
+          });
+
+          // 一键抠图
+          document.getElementById('removeBgBtn').addEventListener('click', () => {
+              this.removeBackground();
+          });
+
+          // 继续抠图
+          document.getElementById('newUploadBtn').addEventListener('click', () => {
+              this.resetUpload();
+          });
+      }
+
+      /**
+       * 处理文件选择
+       */
+      handleFileSelect(event) {
+          const file = event.target.files[0];
+          if (!file) return;
+
+          // 验证文件类型
+          if (!file.type.startsWith('image/')) {
+              this.showError('请选择有效的图片文件');
+              return;
+          }
+
+          // 验证文件大小 (限制 10MB)
+          if (file.size > 10 * 1024 * 1024) {
+              this.showError('图片大小不能超过 10MB');
+              return;
+          }
+
+          this.state.currentFile = file;
+
+          // 预览图片
+          const reader = new FileReader();
+          reader.onload = (e) => {
+              this.state.currentFileBase64 = e.target.result;
+              document.getElementById('previewImage').src = e.target.result;
+
+              // 显示预览区域，隐藏上传区域
+              document.getElementById('previewSection').style.display = 'block';
+              document.getElementById('uploadCard').style.display = 'none';
+              document.getElementById('resultSection').style.display = 'none';
+          };
+          reader.readAsDataURL(file);
+      }
+
+      /**
+       * 调用后端 API 进行抠图
+       */
+      async removeBackground() {
+          if (!this.state.currentFile) {
+              this.showError('请先上传图片');
+              return;
+          }
+
+          // 显示 Loading
+          this.showLoading(true);
+
+          try {
+              // 创建 FormData
+              const formData = new FormData();
+              formData.append('image_file', this.state.currentFile);
+              formData.append('size', 'auto');
+
+              // 调用后端 API
+              const response = await fetch('/api/remove-bg', {
+                  method: 'POST',
+                  body: formData
+              });
+
+              if (!response.ok) {
+                  // 尝试解析 JSON 错误
+                  const contentType = response.headers.get('content-type');
+                  if (contentType && contentType.includes('application/json')) {
+                      const errorData = await response.json();
+                      throw new Error(errorData.error || '抠图失败');
+                  } else {
+                      throw new Error(`请求失败: ${response.status} ${response.statusText}`);
+                  }
+              }
+
+              // 获取结果图片
+              const blob = await response.blob();
+              this.state.resultBlob = blob;
+
+              // 显示结果
+              const resultUrl = URL.createObjectURL(blob);
+              document.getElementById('resultImage').src = resultUrl;
+              document.getElementById('downloadBtn').href = resultUrl;
+
+              // 切换显示
+              document.getElementById('previewSection').style.display = 'none';
+              document.getElementById('resultSection').style.display = 'block';
+
+          } catch (error) {
+              console.error('抠图错误:', error);
+              this.showError(error.message || '抠图失败，请重试');
+          } finally {
+              this.showLoading(false);
+          }
+      }
+
+      /**
+       * 重置上传状态
+       */
+      resetUpload() {
+          this.state.currentFile = null;
+          this.state.currentFileBase64 = null;
+          this.state.resultBlob = null;
+
+          document.getElementById('fileInput').value = '';
+          document.getElementById('previewSection').style.display = 'none';
+          document.getElementById('resultSection').style.display = 'none';
+          document.getElementById('uploadCard').style.display = 'block';
+      }
+
+      /**
+       * 显示/隐藏 Loading
+       */
+      showLoading(show) {
+          document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+      }
+
+      /**
+       * 显示错误提示
+       */
+      showError(message) {
+          const toast = document.getElementById('errorToast');
+          document.getElementById('errorMessage').textContent = message;
+          toast.style.display = 'flex';
+
+          // 3秒后自动隐藏
+          setTimeout(() => {
+              toast.style.display = 'none';
+          }, 3500);
+      }
+  }
+
+  // 初始化应用
+  document.addEventListener('DOMContentLoaded', () => {
+      window.app = new App();
+  });
+
+  // 支持 PWA 安装提示
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+  });

@@ -1,0 +1,95 @@
+  <!DOCTYPE html>
+  <html lang="zh-CN">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+      <meta name="apple-mobile-web-app-capable" content="yes">
+      <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+      <meta name="theme-color" content="#4F46E5">
+      <title>收纳管理器 - 智能抠图</title>
+      <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+      <!-- 顶部导航栏 -->
+      <header class="navbar">
+          <h1 class="nav-title">📦 收纳管理器</h1>
+      </header>
+
+      <!-- 主内容区 -->
+      <main class="container">
+          <!-- 上传区域 -->
+          <div class="upload-section">
+              <div class="upload-card" id="uploadCard">
+                  <input type="file" id="fileInput" accept="image/*" capture="environment">
+                  <div class="upload-icon">📷</div>
+                  <p class="upload-text">点击上传图片或拍照</p>
+                  <p class="upload-hint">支持 JPG、PNG 格式</p>
+              </div>
+          </div>
+
+          <!-- 图片预览区域 -->
+          <div class="preview-section" id="previewSection" style="display: none;">
+              <div class="image-card">
+                  <div class="image-label">原图预览</div>
+                  <div class="image-wrapper">
+                      <img id="previewImage" alt="原图预览">
+                  </div>
+              </div>
+
+              <!-- 操作按钮 -->
+              <div class="action-buttons">
+                  <button class="btn btn-primary" id="removeBgBtn">
+                      <span class="btn-icon">✨</span>
+                      <span>一键智能抠图</span>
+                  </button>
+                  <button class="btn btn-secondary" id="reselectBtn">
+                      <span class="btn-icon">🔄</span>
+                      <span>重新选择</span>
+                  </button>
+              </div>
+          </div>
+
+          <!-- 抠图结果区域 -->
+          <div class="result-section" id="resultSection" style="display: none;">
+              <div class="image-card result-card">
+                  <div class="image-label success-label">✅ 抠图完成</div>
+                  <div class="image-wrapper transparent-bg">
+                      <img id="resultImage" alt="抠图结果">
+                  </div>
+              </div>
+
+              <!-- 下载按钮 -->
+              <div class="action-buttons">
+                  <a class="btn btn-success" id="downloadBtn" download="抠图结果.png">
+                      <span class="btn-icon">⬇️</span>
+                      <span>下载图片</span>
+                  </a>
+                  <button class="btn btn-secondary" id="newUploadBtn">
+                      <span class="btn-icon">📷</span>
+                      <span>继续抠图</span>
+                  </button>
+              </div>
+          </div>
+
+          <!-- Loading 遮罩 -->
+          <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+              <div class="loading-spinner"></div>
+              <p class="loading-text">AI 正在智能抠图中...</p>
+              <p class="loading-hint">请稍候，通常需要 3-10 秒</p>
+          </div>
+
+          <!-- 错误提示 -->
+          <div class="error-toast" id="errorToast" style="display: none;">
+              <span class="error-icon">❌</span>
+              <span id="errorMessage">出错了</span>
+          </div>
+      </main>
+
+      <!-- 底部说明 -->
+      <footer class="footer">
+          <p>🤖 由 remove.bg 强力驱动</p>
+      </footer>
+
+      <script src="script.js"></script>
+  </body>
+  </html>
